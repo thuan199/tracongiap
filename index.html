@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tra con giáp theo năm sinh</title>
+  <style>
+    :root {
+      --bg: #0f172a;        /* slate-900 */
+      --card: #111827;      /* gray-900 */
+      --muted: #94a3b8;     /* slate-400 */
+      --text: #e2e8f0;      /* slate-200 */
+      --accent: #22d3ee;    /* cyan-400 */
+      --accent2: #a78bfa;   /* violet-400 */
+      --ring: rgba(34,211,238,.4);
+    }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--text);
+      background: radial-gradient(1200px 800px at 70% -10%, rgba(167,139,250,.2), transparent) ,
+                  radial-gradient(1000px 600px at -10% 60%, rgba(34,211,238,.15), transparent),
+                  var(--bg);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .app {
+      width: 100%;
+      max-width: 680px;
+      background: linear-gradient(180deg, rgba(17,24,39,.9), rgba(17,24,39,.8));
+      border: 1px solid rgba(148,163,184,.2);
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.35);
+      overflow: hidden;
+    }
+    .header {
+      padding: 20px 24px;
+      border-bottom: 1px solid rgba(148,163,184,.15);
+      display: flex; align-items: center; gap: 12px;
+      background: linear-gradient(90deg, rgba(167,139,250,.12), rgba(34,211,238,.12));
+    }
+    .header h1 { font-size: 20px; margin: 0; letter-spacing: .3px; }
+    .header small { color: var(--muted); }
+    .container { padding: 24px; display: grid; gap: 20px; }
+
+    .controls { display: grid; gap: 12px; }
+    .row { display: grid; grid-template-columns: 1fr auto; gap: 12px; }
+
+    label { font-size: 14px; color: var(--muted); }
+    .field {
+      display: flex; align-items: center; gap: 10px;
+      background: #0b1220; border: 1px solid rgba(148,163,184,.25);
+      padding: 10px 14px; border-radius: 12px;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .field:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px var(--ring); }
+    input[type="number"]{
+      background: transparent; border: 0; outline: none; color: var(--text);
+      font-size: 16px; width: 100%; appearance: textfield;
+    }
+    input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .btn {
+      padding: 12px 16px; border: 0; border-radius: 12px; cursor: pointer; font-weight: 600;
+      background: linear-gradient(90deg,var(--accent),var(--accent2)); color: #0a0a0a;
+      transition: transform .06s ease, filter .2s ease; white-space: nowrap;
+    }
+    .btn:active { transform: translateY(1px); }
+
+    .result {
+      display: grid; grid-template-columns: 120px 1fr; gap: 16px; align-items: center;
+      border: 1px solid rgba(148,163,184,.25); border-radius: 16px; padding: 16px; background: #0b1220;
+    }
+    .emoji { font-size: 72px; filter: drop-shadow(0 6px 24px rgba(0,0,0,.35)); text-align: center; }
+    .info h2 { margin: 0; font-size: 24px; }
+    .info p { margin: 6px 0 0; color: var(--muted); }
+
+    .hint { font-size: 13px; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px,1fr)); gap: 10px; }
+    .chip { border: 1px dashed rgba(148,163,184,.35); border-radius: 12px; padding: 10px; text-align: center; color: var(--muted); }
+
+    .foot { padding: 14px 24px; border-top: 1px solid rgba(148,163,184,.15); color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <main class="app" role="main" aria-labelledby="title">
+    <div class="header">
+      <div style="font-size:24px">🗓️</div>
+      <div>
+        <h1 id="title">Tra con giáp theo năm sinh</h1>
+        <small>Nhập năm sinh để biết tuổi con gì (12 con giáp – phiên bản Việt: Mão/Mẹo)</small>
+      </div>
+    </div>
+
+    <div class="container">
+      <section class="controls">
+        <label for="year">Năm sinh</label>
+        <div class="row">
+          <div class="field">
+            <input id="year" type="number" inputmode="numeric" placeholder="VD: 1986" min="0" step="1" aria-describedby="hint" />
+          </div>
+          <button class="btn" id="btn">Xem con giáp</button>
+        </div>
+        <div class="hint" id="hint">Mẹo tính: (Năm − 1900) mod 12 → 0:Tý, 1:Sửu, 2:Dần, 3:Mão, 4:Thìn, 5:Tỵ, 6:Ngọ, 7:Mùi, 8:Thân, 9:Dậu, 10:Tuất, 11:Hợi.</div>
+      </section>
+
+      <section class="result" id="result" hidden>
+        <div class="emoji" id="emoji" aria-hidden="true">🐯</div>
+        <div class="info">
+          <h2 id="name">1986 — Dần (Hổ)</h2>
+          <p id="alias">Biểu tượng: Hổ • Tên khác: Hổ</p>
+        </div>
+      </section>
+
+      <section id="neighbors" hidden>
+        <div class="hint" style="margin-bottom:8px">Các năm cùng con giáp lân cận:</div>
+        <div class="grid" id="grid"></div>
+      </section>
+    </div>
+
+    <div class="foot">Công thức: chỉ số = ((năm − 1900) mod 12 + 12) mod 12. Bản đồ 12 con giáp Việt: Tý, Sửu, Dần, <strong>Mão (Mẹo)</strong>, Thìn, Tỵ, Ngọ, Mùi, Thân, Dậu, Tuất, Hợi.</div>
+  </main>
+
+  <script>
+    // Danh sách con giáp (phiên bản Việt) theo thứ tự mod 12, mốc 1900 = Tý
+    const ZODIAC = [
+      { chi: 'Tý',  alias: 'Chuột', emoji: '🐭' },
+      { chi: 'Sửu', alias: 'Trâu/Bò', emoji: '🐮' },
+      { chi: 'Dần', alias: 'Hổ', emoji: '🐯' },
+      { chi: 'Mão', alias: 'Mẹo (Mèo)', emoji: '🐱' },
+      { chi: 'Thìn', alias: 'Rồng', emoji: '🐲' },
+      { chi: 'Tỵ',  alias: 'Rắn', emoji: '🐍' },
+      { chi: 'Ngọ', alias: 'Ngựa', emoji: '🐎' },
+      { chi: 'Mùi', alias: 'Dê', emoji: '🐐' },
+      { chi: 'Thân', alias: 'Khỉ', emoji: '🐒' },
+      { chi: 'Dậu', alias: 'Gà', emoji: '🐓' },
+      { chi: 'Tuất', alias: 'Chó', emoji: '🐶' },
+      { chi: 'Hợi', alias: 'Heo/Lợn', emoji: '🐷' }
+    ];
+
+    const yearInput = document.getElementById('year');
+    const btn = document.getElementById('btn');
+    const result = document.getElementById('result');
+    const emojiEl = document.getElementById('emoji');
+    const nameEl = document.getElementById('name');
+    const aliasEl = document.getElementById('alias');
+    const neighbors = document.getElementById('neighbors');
+    const grid = document.getElementById('grid');
+
+    function mod(n, m) { return ((n % m) + m) % m; } // luôn dương
+
+    function getZodiac(year) {
+      const idx = mod(year - 1900, 12);
+      return { idx, meta: ZODIAC[idx] };
+    }
+
+    function render(year) {
+      if (!Number.isFinite(year) || year < 0) {
+        result.hidden = true; neighbors.hidden = true; return;
+      }
+      const { idx, meta } = getZodiac(year);
+      emojiEl.textContent = meta.emoji;
+      nameEl.textContent = `${year} — ${meta.chi}` + (meta.alias ? ` (${meta.alias.split(' ')[0]})` : '');
+      aliasEl.textContent = `Biểu tượng: ${meta.alias || meta.chi}`;
+      result.hidden = false;
+
+      // Gợi ý các năm gần đó cùng con giáp (±12, ±24)
+      const years = [year - 24, year - 12, year, year + 12, year + 24];
+      grid.innerHTML = '';
+      years.forEach(y => {
+        const zi = getZodiac(y).meta;
+        const div = document.createElement('div');
+        div.className = 'chip';
+        div.textContent = `${y} ${zi.emoji} ${zi.chi}`;
+        grid.appendChild(div);
+      });
+      neighbors.hidden = false;
+    }
+
+    function parseYear() {
+      const v = yearInput.value.trim();
+      if (!v) return NaN;
+      return Number(v);
+    }
+
+    btn.addEventListener('click', () => {
+      render(parseYear());
+    });
+
+    yearInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { render(parseYear()); }
+    });
+
+    // Prefill theo năm hiện tại nếu để trống
+    const now = new Date().getFullYear();
+    yearInput.value = now;
+    render(now);
+
+    // Hỗ trợ query ?year=1986
+    const usp = new URLSearchParams(location.search);
+    const qy = Number(usp.get('year'));
+    if (Number.isFinite(qy)) { yearInput.value = qy; render(qy); }
+  </script>
+</body>
+</html>
